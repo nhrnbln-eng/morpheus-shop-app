@@ -2,107 +2,113 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Morpheus Shop</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  body { margin:0; padding:16px; background:#0d0d0d; color:#fff;
-         font-family:-apple-system, sans-serif; }
-  h1 { margin:0; font-size:26px; }
-  .city { color:#c9a227; letter-spacing:2px; font-size:12px; }
-  .lead { color:#ddd; }
-  .card { background:#4a0e18; border:1px solid #c9a227; border-radius:14px;
-          padding:14px; margin:12px 0; }
-  .name { font-size:19px; font-weight:700; }
-  .weight { color:#e8d9a0; }
-  .row { display:flex; justify-content:space-between; align-items:center; margin-top:10px; }
-  .price { font-size:18px; font-weight:700; color:#c9a227; }
-  .qty button { width:38px; height:38px; font-size:20px; border-radius:10px;
-                border:1px solid #c9a227; background:#0d0d0d; color:#fff; }
-  .qty span { display:inline-block; width:34px; text-align:center; font-size:18px; }
-  input { width:100%; box-sizing:border-box; padding:13px; margin:7px 0;
-          border-radius:10px; border:1px solid #555; background:#1a1a1a;
-          color:#fff; font-size:16px; }
-  #total { font-size:19px; font-weight:700; margin:14px 0; }
-  #order { width:100%; padding:16px; font-size:18px; font-weight:700;
-           border:none; border-radius:12px; background:#c9a227; color:#0d0d0d; }
-  #order:disabled { opacity:.45; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0d0d0d; color: #fff; font-family: -apple-system, sans-serif; padding: 16px 16px 110px; }
+  .eyebrow { color: #c9a227; letter-spacing: 3px; font-size: 12px; text-align: center; }
+  h1 { text-align: center; font-size: 32px; margin: 6px 0 4px; }
+  .lead { text-align: center; color: #ccc; margin-bottom: 18px; }
+  .card { background: linear-gradient(145deg, #4a0e18, #2a0810); border: 1px solid #c9a22755; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .badge { display: inline-block; background: #c9a227; color: #000; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; margin-bottom: 8px; }
+  .name { font-size: 20px; font-weight: 700; }
+  .desc { color: #e8dcc3; font-size: 14px; margin: 6px 0; line-height: 1.45; }
+  .brew { color: #b9a888; font-size: 13px; margin-bottom: 10px; }
+  .row { display: flex; justify-content: space-between; align-items: center; }
+  .price { color: #c9a227; font-size: 18px; font-weight: 700; }
+  .qty { display: flex; align-items: center; gap: 12px; }
+  .qty button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #c9a227; background: transparent; color: #c9a227; font-size: 20px; }
+  .qty span { font-size: 18px; min-width: 20px; text-align: center; }
+  label { display: block; margin: 14px 0 6px; color: #ccc; font-size: 14px; }
+  input, select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #444; background: #1a1a1a; color: #fff; font-size: 16px; }
+  .info { background: #161616; border: 1px solid #333; border-radius: 16px; padding: 16px; margin-top: 18px; line-height: 1.55; font-size: 14px; color: #ddd; }
+  .info b { color: #c9a227; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px; background: #0d0d0dee; }
+  .order { width: 100%; padding: 16px; border: none; border-radius: 14px; background: #c9a227; color: #000; font-size: 17px; font-weight: 700; }
+  .order:disabled { background: #444; color: #999; }
 </style>
 </head>
 <body>
-<div class="city">BUDAPEST</div>
+<div class="eyebrow">BUDAPEST</div>
 <h1>Morpheus Shop</h1>
-<p class="lead">Выбери товар и количество</p>
-<div id="catalog"></div>
-<input id="name" placeholder="Твоё имя">
+<div class="lead">Выбери товар и количество</div>
+<div id="products"></div>
+
+<label>Имя</label>
+<input id="name" placeholder="Как тебя зовут">
+<label>Контакт</label>
 <input id="contact" placeholder="Телефон или @username">
-<div id="total">Итого: 0 Ft</div>
-<button id="order" disabled>Выбери товар</button>
+<label>Способ оплаты</label>
+<select id="payment">
+  <option value="revolut">💳 Revolut</option>
+  <option value="crypto">₿ Крипта</option>
+  <option value="cash">💵 Наличные</option>
+  <option value="bank">🏦 Банковский перевод</option>
+</select>
+
+<div class="info">
+  <b>Оплата</b><br>
+  Revolut, крипта, наличные или банковский перевод. Реквизиты пришлём в чат после подтверждения заказа.<br><br>
+  <b>Доставка</b><br>
+  Обсудим в чате после заказа: самовывоз по Будапешту или отправка почтой.
+</div>
+
+<div class="bar"><button class="order" id="orderBtn" disabled>Выбери товар</button></div>
 
 <script>
 const PRODUCTS = [
-  {id:"shu-puer", name:"Шу пуэр", weight:"100 г", price:6900},
-  {id:"da-hong-pao", name:"Да Хун Пао", weight:"50 г", price:5900},
+  { id: "shu-puer", name: "Шу пуэр", weight: "100 г", price: 6900,
+    desc: "Глубокий, землистый, с нотами дерева и сухофруктов. Бодрит мягко и надолго.",
+    brew: "Заваривать: 5–7 г на 100 мл, вода 95–100°C, проливами." },
+  { id: "da-hong-pao", name: "Да Хун Пао", weight: "50 г", price: 5900,
+    desc: "Утёсный улун: жареные орехи, карамель, долгое сладкое послевкусие.",
+    brew: "Заваривать: 5 г на 100 мл, вода 90–95°C, проливами." },
 ];
-const cart = {};
-const catalog = document.getElementById("catalog");
-
+const qty = {};
+const box = document.getElementById("products");
 PRODUCTS.forEach(p => {
-  cart[p.id] = 0;
-  const card = document.createElement("div");
-  card.className = "card";
-  card.innerHTML = `
-    <div class="name">${p.name}</div>
-    <div class="weight">${p.weight}</div>
+  qty[p.id] = 0;
+  const div = document.createElement("div");
+  div.className = "card";
+  div.innerHTML = `
+    <div class="badge">В наличии</div>
+    <div class="name">${p.name} · ${p.weight}</div>
+    <div class="desc">${p.desc}</div>
+    <div class="brew">${p.brew}</div>
     <div class="row">
       <div class="price">${p.price} Ft</div>
       <div class="qty">
-        <button data-id="${p.id}" data-step="-1">−</button>
-        <span id="qty-${p.id}">0</span>
-        <button data-id="${p.id}" data-step="1">+</button>
+        <button onclick="change('${p.id}', -1)">−</button>
+        <span id="q-${p.id}">0</span>
+        <button onclick="change('${p.id}', 1)">+</button>
       </div>
     </div>`;
-  catalog.appendChild(card);
+  box.appendChild(div);
 });
-
 function total() {
-  return PRODUCTS.reduce((sum, p) => sum + p.price * cart[p.id], 0);
+  return PRODUCTS.reduce((sum, p) => sum + p.price * qty[p.id], 0);
 }
-
-function render() {
-  PRODUCTS.forEach(p => {
-    document.getElementById("qty-" + p.id).textContent = cart[p.id];
-  });
-  const sum = total();
-  document.getElementById("total").textContent = "Итого: " + sum + " Ft";
-  const button = document.getElementById("order");
-  button.disabled = sum === 0;
-  button.textContent = sum === 0 ? "Выбери товар" : "Оформить заказ · " + sum + " Ft";
+function change(id, delta) {
+  qty[id] = Math.max(0, Math.min(20, qty[id] + delta));
+  document.getElementById("q-" + id).textContent = qty[id];
+  const t = total();
+  const btn = document.getElementById("orderBtn");
+  btn.disabled = t === 0;
+  btn.textContent = t === 0 ? "Выбери товар" : `Оформить заказ · ${t} Ft`;
 }
-
-catalog.addEventListener("click", e => {
-  const id = e.target.dataset.id;
-  if (!id) return;
-  const step = Number(e.target.dataset.step);
-  cart[id] = Math.max(0, Math.min(20, cart[id] + step));
-  render();
-});
-
-document.getElementById("order").addEventListener("click", () => {
+document.getElementById("orderBtn").onclick = () => {
   const name = document.getElementById("name").value.trim();
   const contact = document.getElementById("contact").value.trim();
+  const payment = document.getElementById("payment").value;
   if (name.length < 2) { alert("Напиши имя"); return; }
-  if (contact.length < 5) { alert("Напиши контакт"); return; }
-  const items = PRODUCTS
-    .filter(p => cart[p.id] > 0)
-    .map(p => ({id: p.id, quantity: cart[p.id]}));
-  const payload = {type: "mini_app_order", name, contact, items};
-  Telegram.WebApp.sendData(JSON.stringify(payload));
-});
-
+  if (contact.length < 5) { alert("Напиши контакт: телефон или @username"); return; }
+  const items = PRODUCTS.filter(p => qty[p.id] > 0).map(p => ({ id: p.id, quantity: qty[p.id] }));
+  Telegram.WebApp.sendData(JSON.stringify({ type: "mini_app_order", name, contact, payment, items }));
+};
 Telegram.WebApp.ready();
 Telegram.WebApp.expand();
-render();
 </script>
 </body>
 </html>
