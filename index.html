@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morpheus Shop</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  body { margin:0; padding:16px; background:#0d0d0d; color:#fff;
+         font-family:-apple-system, sans-serif; }
+  h1 { margin:0; font-size:26px; }
+  .city { color:#c9a227; letter-spacing:2px; font-size:12px; }
+  .lead { color:#ddd; }
+  .card { background:#4a0e18; border:1px solid #c9a227; border-radius:14px;
+          padding:14px; margin:12px 0; }
+  .name { font-size:19px; font-weight:700; }
+  .weight { color:#e8d9a0; }
+  .row { display:flex; justify-content:space-between; align-items:center; margin-top:10px; }
+  .price { font-size:18px; font-weight:700; color:#c9a227; }
+  .qty button { width:38px; height:38px; font-size:20px; border-radius:10px;
+                border:1px solid #c9a227; background:#0d0d0d; color:#fff; }
+  .qty span { display:inline-block; width:34px; text-align:center; font-size:18px; }
+  input { width:100%; box-sizing:border-box; padding:13px; margin:7px 0;
+          border-radius:10px; border:1px solid #555; background:#1a1a1a;
+          color:#fff; font-size:16px; }
+  #total { font-size:19px; font-weight:700; margin:14px 0; }
+  #order { width:100%; padding:16px; font-size:18px; font-weight:700;
+           border:none; border-radius:12px; background:#c9a227; color:#0d0d0d; }
+  #order:disabled { opacity:.45; }
+</style>
+</head>
+<body>
+<div class="city">BUDAPEST</div>
+<h1>Morpheus Shop</h1>
+<p class="lead">Выбери товар и количество</p>
+<div id="catalog"></div>
+<input id="name" placeholder="Твоё имя">
+<input id="contact" placeholder="Телефон или @username">
+<div id="total">Итого: 0 Ft</div>
+<button id="order" disabled>Выбери товар</button>
+
+<script>
+const PRODUCTS = [
+  {id:"shu-puer", name:"Шу пуэр", weight:"100 г", price:6900},
+  {id:"da-hong-pao", name:"Да Хун Пао", weight:"50 г", price:5900},
+];
+const cart = {};
+const catalog = document.getElementById("catalog");
+
+PRODUCTS.forEach(p => {
+  cart[p.id] = 0;
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `
+    <div class="name">${p.name}</div>
+    <div class="weight">${p.weight}</div>
+    <div class="row">
+      <div class="price">${p.price} Ft</div>
+      <div class="qty">
+        <button data-id="${p.id}" data-step="-1">−</button>
+        <span id="qty-${p.id}">0</span>
+        <button data-id="${p.id}" data-step="1">+</button>
+      </div>
+    </div>`;
+  catalog.appendChild(card);
+});
+
+function total() {
+  return PRODUCTS.reduce((sum, p) => sum + p.price * cart[p.id], 0);
+}
+
+function render() {
+  PRODUCTS.forEach(p => {
+    document.getElementById("qty-" + p.id).textContent = cart[p.id];
+  });
+  const sum = total();
+  document.getElementById("total").textContent = "Итого: " + sum + " Ft";
+  const button = document.getElementById("order");
+  button.disabled = sum === 0;
+  button.textContent = sum === 0 ? "Выбери товар" : "Оформить заказ · " + sum + " Ft";
+}
+
+catalog.addEventListener("click", e => {
+  const id = e.target.dataset.id;
+  if (!id) return;
+  const step = Number(e.target.dataset.step);
+  cart[id] = Math.max(0, Math.min(20, cart[id] + step));
+  render();
+});
+
+document.getElementById("order").addEventListener("click", () => {
+  const name = document.getElementById("name").value.trim();
+  const contact = document.getElementById("contact").value.trim();
+  if (name.length < 2) { alert("Напиши имя"); return; }
+  if (contact.length < 5) { alert("Напиши контакт"); return; }
+  const items = PRODUCTS
+    .filter(p => cart[p.id] > 0)
+    .map(p => ({id: p.id, quantity: cart[p.id]}));
+  const payload = {type: "mini_app_order", name, contact, items};
+  Telegram.WebApp.sendData(JSON.stringify(payload));
+});
+
+Telegram.WebApp.ready();
+Telegram.WebApp.expand();
+render();
+</script>
+</body>
+</html>
