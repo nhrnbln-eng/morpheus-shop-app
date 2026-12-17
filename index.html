@@ -10,7 +10,10 @@
   body { background: #0d0d0d; color: #fff; font-family: -apple-system, sans-serif; padding: 16px 16px 110px; }
   .eyebrow { color: #c9a227; letter-spacing: 3px; font-size: 12px; text-align: center; }
   h1 { text-align: center; font-size: 32px; margin: 6px 0 4px; }
-  .lead { text-align: center; color: #ccc; margin-bottom: 18px; }
+  .lead { text-align: center; color: #ccc; margin-bottom: 14px; }
+  .langs { display: flex; justify-content: center; gap: 8px; margin-bottom: 18px; }
+  .langs button { padding: 8px 16px; border-radius: 20px; border: 1px solid #c9a227; background: transparent; color: #c9a227; font-size: 15px; font-weight: 700; }
+  .langs button.active { background: #c9a227; color: #000; }
   .card { background: linear-gradient(145deg, #4a0e18, #2a0810); border: 1px solid #c9a22755; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
   .badge { display: inline-block; background: #c9a227; color: #000; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; margin-bottom: 8px; }
   .name { font-size: 20px; font-weight: 700; }
@@ -33,75 +36,151 @@
 <body>
 <div class="eyebrow">BUDAPEST</div>
 <h1>Morpheus Shop</h1>
-<div class="lead">Выбери товар и количество</div>
+<div class="lead" id="lead">Выбери товар и количество</div>
+<div class="langs">
+  <button id="lang-ru" onclick="setLang('ru')">🇷🇺 RU</button>
+  <button id="lang-en" onclick="setLang('en')">🇬🇧 EN</button>
+  <button id="lang-hu" onclick="setLang('hu')">🇭🇺 HU</button>
+</div>
 <div id="products"></div>
 
-<label>Контакт</label>
+<label id="contactLabel">Контакт</label>
 <input id="contact" placeholder="@username или номер телефона">
-<label>Способ оплаты</label>
+<label id="paymentLabel">Способ оплаты</label>
 <select id="payment">
   <option value="revolut">💳 Revolut</option>
   <option value="crypto">₿ Крипта</option>
   <option value="cash">💵 Наличные</option>
-  <option value="bank">🏦 Банковский перевод</option>
 </select>
 
-<label>Способ доставки</label>
+<label id="deliveryLabel">Способ доставки</label>
 <select id="delivery">
   <option value="hand">🤝 Hand to Hand</option>
   <option value="pickup">📍 Забрать товар по адресу</option>
 </select>
 
-<div class="info">
-  <b>Оплата</b><br>
-  Revolut, крипта, наличные или банковский перевод. Реквизиты пришлём в чат после подтверждения заказа.<br><br>
-  <b>Доставка</b><br>
-  Hand to Hand 🤝 или забрать товар по адресу.
-</div>
+<div class="info" id="info"></div>
 
 <div class="bar"><button class="order" id="orderBtn" disabled>Выбери товар</button></div>
 
 <script>
 const PRODUCTS = [
-  { id: "shu-puer", name: "Шу пуэр", weight: "100 г", price: 6900,
-    desc: "Глубокий, землистый, с нотами дерева и сухофруктов. Бодрит мягко и надолго.",
-    brew: "Заваривать: 5–7 г на 100 мл, вода 95–100°C, проливами." },
-  { id: "da-hong-pao", name: "Да Хун Пао", weight: "50 г", price: 5900,
-    desc: "Утёсный улун: жареные орехи, карамель, долгое сладкое послевкусие.",
-    brew: "Заваривать: 5 г на 100 мл, вода 90–95°C, проливами." },
+  { id: "shu-puer", name: "Шу пуэр", weight_g: 100, price: 6900,
+    desc: {
+      ru: "Глубокий, землистый, с нотами дерева и сухофруктов. Бодрит мягко и надолго.",
+      en: "Deep and earthy, with notes of wood and dried fruit. A gentle, long-lasting lift.",
+      hu: "Mély, földes íz, fa- és aszaltgyümölcs-jegyekkel. Gyengéden és hosszan frissít.",
+    },
+    brew: {
+      ru: "Заваривать: 5–7 г на 100 мл, вода 95–100°C, проливами.",
+      en: "Brew: 5–7 g per 100 ml, water 95–100°C, short infusions.",
+      hu: "Elkészítés: 5–7 g / 100 ml, 95–100°C víz, rövid áztatásokkal.",
+    } },
+  { id: "da-hong-pao", name: "Да Хун Пао", weight_g: 50, price: 5900,
+    desc: {
+      ru: "Утёсный улун: жареные орехи, карамель, долгое сладкое послевкусие.",
+      en: "A rock oolong: roasted nuts, caramel, a long sweet aftertaste.",
+      hu: "Sziklaoolong: pirított dió, karamell, hosszú édes utóíz.",
+    },
+    brew: {
+      ru: "Заваривать: 5 г на 100 мл, вода 90–95°C, проливами.",
+      en: "Brew: 5 g per 100 ml, water 90–95°C, short infusions.",
+      hu: "Elkészítés: 5 g / 100 ml, 90–95°C víz, rövid áztatásokkal.",
+    } },
 ];
+
+const I18N = {
+  ru: {
+    lead: "Выбери товар и количество",
+    inStock: "В наличии",
+    gram: "г",
+    contact: "Контакт",
+    contactPlaceholder: "@username или номер телефона",
+    payment: "Способ оплаты",
+    delivery: "Способ доставки",
+    payments: { revolut: "💳 Revolut", crypto: "₿ Крипта", cash: "💵 Наличные" },
+    deliveries: { hand: "🤝 Hand to Hand", pickup: "📍 Забрать товар по адресу" },
+    info: "<b>Оплата</b><br>Revolut, крипта, наличные. Реквизиты пришлём в чат после подтверждения заказа.<br><br><b>Доставка</b><br>Hand to Hand 🤝 или забрать товар по адресу.",
+    chooseProduct: "Выбери товар",
+    order: "Оформить заказ",
+    contactAlert: "Напиши свой @username или номер телефона",
+  },
+  en: {
+    lead: "Choose a product and quantity",
+    inStock: "In stock",
+    gram: "g",
+    contact: "Contact",
+    contactPlaceholder: "@username or phone number",
+    payment: "Payment method",
+    delivery: "Delivery method",
+    payments: { revolut: "💳 Revolut", crypto: "₿ Crypto", cash: "💵 Cash" },
+    deliveries: { hand: "🤝 Hand to Hand", pickup: "📍 Pick up at the address" },
+    info: "<b>Payment</b><br>Revolut, crypto, cash. We will send the payment details in chat after the order is confirmed.<br><br><b>Delivery</b><br>Hand to Hand 🤝 or pick up at the address.",
+    chooseProduct: "Choose a product",
+    order: "Place the order",
+    contactAlert: "Write your @username or phone number",
+  },
+  hu: {
+    lead: "Válassz terméket és mennyiséget",
+    inStock: "Készleten",
+    gram: "g",
+    contact: "Elérhetőség",
+    contactPlaceholder: "@felhasználónév vagy telefonszám",
+    payment: "Fizetési mód",
+    delivery: "Átvételi mód",
+    payments: { revolut: "💳 Revolut", crypto: "₿ Kripto", cash: "💵 Készpénz" },
+    deliveries: { hand: "🤝 Hand to Hand", pickup: "📍 Átvétel a címen" },
+    info: "<b>Fizetés</b><br>Revolut, kripto, készpénz. A fizetési adatokat a rendelés visszaigazolása után chatben küldjük.<br><br><b>Átvétel</b><br>Hand to Hand 🤝 vagy átvétel a címen.",
+    chooseProduct: "Válassz terméket",
+    order: "Rendelés leadása",
+    contactAlert: "Írd meg a @felhasználónevedet vagy a telefonszámodat",
+  },
+};
+
+let lang = "ru";
 const qty = {};
-const box = document.getElementById("products");
-PRODUCTS.forEach(p => {
-  qty[p.id] = 0;
-  const div = document.createElement("div");
-  div.className = "card";
-  div.innerHTML = `
-    <div class="badge">В наличии</div>
-    <div class="name">${p.name} · ${p.weight}</div>
-    <div class="desc">${p.desc}</div>
-    <div class="brew">${p.brew}</div>
-    <div class="row">
-      <div class="price">${p.price} Ft</div>
-      <div class="qty">
-        <button onclick="change('${p.id}', -1)">−</button>
-        <span id="q-${p.id}">0</span>
-        <button onclick="change('${p.id}', 1)">+</button>
-      </div>
-    </div>`;
-  box.appendChild(div);
-});
+PRODUCTS.forEach(p => { qty[p.id] = 0; });
+
 function total() {
   return PRODUCTS.reduce((sum, p) => sum + p.price * qty[p.id], 0);
 }
-function change(id, delta) {
-  qty[id] = Math.max(0, Math.min(20, qty[id] + delta));
-  document.getElementById("q-" + id).textContent = qty[id];
+
+function renderProducts() {
+  const box = document.getElementById("products");
+  box.innerHTML = "";
+  PRODUCTS.forEach(p => {
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = `
+      <div class="badge">${I18N[lang].inStock}</div>
+      <div class="name">${p.name} · ${p.weight_g} ${I18N[lang].gram}</div>
+      <div class="desc">${p.desc[lang]}</div>
+      <div class="brew">${p.brew[lang]}</div>
+      <div class="row">
+        <div class="price">${p.price} Ft</div>
+        <div class="qty">
+          <button onclick="change('${p.id}', -1)">−</button>
+          <span id="q-${p.id}">${qty[p.id]}</span>
+          <button onclick="change('${p.id}', 1)">+</button>
+        </div>
+      </div>`;
+    box.appendChild(div);
+  });
+}
+
+function renderOrderButton() {
   const t = total();
   const btn = document.getElementById("orderBtn");
   btn.disabled = t === 0;
-  btn.textContent = t === 0 ? "Выбери товар" : `Оформить заказ · ${t} Ft`;
+  btn.textContent = t === 0 ? I18N[lang].chooseProduct : `${I18N[lang].order} · ${t} Ft`;
 }
+
+function change(id, delta) {
+  qty[id] = Math.max(0, Math.min(20, qty[id] + delta));
+  document.getElementById("q-" + id).textContent = qty[id];
+  renderOrderButton();
+}
+
 const paymentSelect = document.getElementById("payment");
 const deliverySelect = document.getElementById("delivery");
 function syncDelivery() {
@@ -110,15 +189,43 @@ function syncDelivery() {
   if (cash) deliverySelect.value = "hand";
 }
 paymentSelect.onchange = syncDelivery;
-syncDelivery();
+
+function setLang(newLang) {
+  if (!I18N[newLang]) return;
+  lang = newLang;
+  document.documentElement.lang = lang;
+  ["ru", "en", "hu"].forEach(code => {
+    document.getElementById("lang-" + code).classList.toggle("active", code === lang);
+  });
+  document.getElementById("lead").textContent = I18N[lang].lead;
+  document.getElementById("contactLabel").textContent = I18N[lang].contact;
+  document.getElementById("contact").placeholder = I18N[lang].contactPlaceholder;
+  document.getElementById("paymentLabel").textContent = I18N[lang].payment;
+  document.getElementById("deliveryLabel").textContent = I18N[lang].delivery;
+  Object.entries(I18N[lang].payments).forEach(([value, label]) => {
+    paymentSelect.querySelector(`option[value="${value}"]`).textContent = label;
+  });
+  Object.entries(I18N[lang].deliveries).forEach(([value, label]) => {
+    deliverySelect.querySelector(`option[value="${value}"]`).textContent = label;
+  });
+  document.getElementById("info").innerHTML = I18N[lang].info;
+  renderProducts();
+  renderOrderButton();
+  syncDelivery();
+}
+
 document.getElementById("orderBtn").onclick = () => {
   const contact = document.getElementById("contact").value.trim();
-  const payment = document.getElementById("payment").value;
-  const delivery = document.getElementById("delivery").value;
-  if (contact.length < 5) { alert("Напиши свой @username или номер телефона"); return; }
+  const payment = paymentSelect.value;
+  const delivery = deliverySelect.value;
+  if (contact.length < 5) { alert(I18N[lang].contactAlert); return; }
   const items = PRODUCTS.filter(p => qty[p.id] > 0).map(p => ({ id: p.id, quantity: qty[p.id] }));
-  Telegram.WebApp.sendData(JSON.stringify({ type: "mini_app_order", contact, payment, delivery, items }));
+  Telegram.WebApp.sendData(JSON.stringify({ type: "mini_app_order", lang, contact, payment, delivery, items }));
 };
+
+// Стартовый язык — из языка Telegram покупателя, если он ru/en/hu.
+const tgLang = (Telegram.WebApp.initDataUnsafe.user || {}).language_code || "";
+setLang(["ru", "en", "hu"].includes(tgLang.slice(0, 2)) ? tgLang.slice(0, 2) : "ru");
 Telegram.WebApp.ready();
 Telegram.WebApp.expand();
 </script>
