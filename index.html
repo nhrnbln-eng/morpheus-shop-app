@@ -36,10 +36,8 @@
 <div class="lead">Выбери товар и количество</div>
 <div id="products"></div>
 
-<label>Имя</label>
-<input id="name" placeholder="Как тебя зовут">
 <label>Контакт</label>
-<input id="contact" placeholder="Телефон или @username">
+<input id="contact" placeholder="@username или номер телефона">
 <label>Способ оплаты</label>
 <select id="payment">
   <option value="revolut">💳 Revolut</option>
@@ -104,15 +102,22 @@ function change(id, delta) {
   btn.disabled = t === 0;
   btn.textContent = t === 0 ? "Выбери товар" : `Оформить заказ · ${t} Ft`;
 }
+const paymentSelect = document.getElementById("payment");
+const deliverySelect = document.getElementById("delivery");
+function syncDelivery() {
+  const cash = paymentSelect.value === "cash";
+  deliverySelect.querySelector('option[value="pickup"]').disabled = cash;
+  if (cash) deliverySelect.value = "hand";
+}
+paymentSelect.onchange = syncDelivery;
+syncDelivery();
 document.getElementById("orderBtn").onclick = () => {
-  const name = document.getElementById("name").value.trim();
   const contact = document.getElementById("contact").value.trim();
   const payment = document.getElementById("payment").value;
   const delivery = document.getElementById("delivery").value;
-  if (name.length < 2) { alert("Напиши имя"); return; }
-  if (contact.length < 5) { alert("Напиши контакт: телефон или @username"); return; }
+  if (contact.length < 5) { alert("Напиши свой @username или номер телефона"); return; }
   const items = PRODUCTS.filter(p => qty[p.id] > 0).map(p => ({ id: p.id, quantity: qty[p.id] }));
-  Telegram.WebApp.sendData(JSON.stringify({ type: "mini_app_order", name, contact, payment, delivery, items }));
+  Telegram.WebApp.sendData(JSON.stringify({ type: "mini_app_order", contact, payment, delivery, items }));
 };
 Telegram.WebApp.ready();
 Telegram.WebApp.expand();
