@@ -48,11 +48,17 @@
   <option value="bank">🏦 Банковский перевод</option>
 </select>
 
+<label>Способ доставки</label>
+<select id="delivery">
+  <option value="hand">🤝 Hand to Hand</option>
+  <option value="pickup">📍 Забрать товар по адресу</option>
+</select>
+
 <div class="info">
   <b>Оплата</b><br>
   Revolut, крипта, наличные или банковский перевод. Реквизиты пришлём в чат после подтверждения заказа.<br><br>
   <b>Доставка</b><br>
-  Обсудим в чате после заказа: самовывоз по Будапешту или отправка почтой.
+  Hand to Hand 🤝 или забрать товар по адресу.
 </div>
 
 <div class="bar"><button class="order" id="orderBtn" disabled>Выбери товар</button></div>
@@ -102,10 +108,11 @@ document.getElementById("orderBtn").onclick = () => {
   const name = document.getElementById("name").value.trim();
   const contact = document.getElementById("contact").value.trim();
   const payment = document.getElementById("payment").value;
+  const delivery = document.getElementById("delivery").value;
   if (name.length < 2) { alert("Напиши имя"); return; }
   if (contact.length < 5) { alert("Напиши контакт: телефон или @username"); return; }
   const items = PRODUCTS.filter(p => qty[p.id] > 0).map(p => ({ id: p.id, quantity: qty[p.id] }));
-  Telegram.WebApp.sendData(JSON.stringify({ type: "mini_app_order", name, contact, payment, items }));
+  Telegram.WebApp.sendData(JSON.stringify({ type: "mini_app_order", name, contact, payment, delivery, items }));
 };
 Telegram.WebApp.ready();
 Telegram.WebApp.expand();
