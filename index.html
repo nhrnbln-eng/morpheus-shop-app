@@ -7,14 +7,18 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #0d0d0d; color: #fff; font-family: -apple-system, sans-serif; padding: 16px 16px 110px; }
-  .eyebrow { color: #c9a227; letter-spacing: 3px; font-size: 12px; text-align: center; }
-  h1 { text-align: center; font-size: 32px; margin: 6px 0 4px; }
-  .lead { text-align: center; color: #ccc; margin-bottom: 14px; }
+  body { background: linear-gradient(rgba(0,0,0,.18) 0%, rgba(0,0,0,.38) 42%, rgba(0,0,0,.86) 100%), url('bg.jpg') center top / cover no-repeat fixed #0d0d0d; color: #fff; font-family: -apple-system, sans-serif; padding: 16px 16px 110px; min-height: 100vh; }
+  .eyebrow { color: #e6c65c; letter-spacing: 4px; font-size: 12px; text-align: center; text-shadow: 0 1px 8px #000; margin-top: 6px; }
+  h1 { text-align: center; font-size: 34px; margin: 6px 0 4px; text-shadow: 0 2px 14px #000, 0 0 26px rgba(201,162,39,.35); }
+  .lead { text-align: center; color: #f0e6cf; margin-bottom: 14px; text-shadow: 0 1px 8px #000; }
   .langs { display: flex; justify-content: center; gap: 8px; margin-bottom: 18px; }
-  .langs button { padding: 8px 16px; border-radius: 20px; border: 1px solid #c9a227; background: transparent; color: #c9a227; font-size: 15px; font-weight: 700; }
+  .langs button { padding: 8px 16px; border-radius: 20px; border: 1px solid #c9a227; background: rgba(0,0,0,.45); backdrop-filter: blur(4px); color: #c9a227; font-size: 15px; font-weight: 700; }
   .langs button.active { background: #c9a227; color: #000; }
-  .card { background: linear-gradient(145deg, #4a0e18, #2a0810); border: 1px solid #c9a22755; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .districts { display: flex; justify-content: center; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .districts button { padding: 10px 22px; border-radius: 20px; border: 1px solid #c9a227; background: rgba(0,0,0,.45); backdrop-filter: blur(4px); color: #c9a227; font-size: 16px; font-weight: 700; }
+  .districts button.active { background: #c9a227; color: #000; }
+  .district-title { text-align: center; color: #f0e6cf; text-shadow: 0 1px 8px #000; margin-bottom: 10px; font-size: 14px; }
+  .card { background: linear-gradient(145deg, rgba(74,14,24,.82), rgba(20,6,10,.86)); backdrop-filter: blur(6px); border: 1px solid #c9a22755; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
   .badge { display: inline-block; background: #c9a227; color: #000; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; margin-bottom: 8px; }
   .name { font-size: 20px; font-weight: 700; }
   .desc { color: #e8dcc3; font-size: 14px; margin: 6px 0; line-height: 1.45; }
@@ -24,9 +28,9 @@
   .qty { display: flex; align-items: center; gap: 12px; }
   .qty button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #c9a227; background: transparent; color: #c9a227; font-size: 20px; }
   .qty span { font-size: 18px; min-width: 20px; text-align: center; }
-  label { display: block; margin: 14px 0 6px; color: #ccc; font-size: 14px; }
-  input, select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #444; background: #1a1a1a; color: #fff; font-size: 16px; }
-  .info { background: #161616; border: 1px solid #333; border-radius: 16px; padding: 16px; margin-top: 18px; line-height: 1.55; font-size: 14px; color: #ddd; }
+  label { display: block; margin: 14px 0 6px; color: #f0e6cf; text-shadow: 0 1px 8px #000; font-size: 14px; }
+  input, select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #c9a22766; background: rgba(10,10,10,.82); backdrop-filter: blur(6px); color: #fff; font-size: 16px; }
+  .info { background: rgba(12,12,12,.82); backdrop-filter: blur(6px); border: 1px solid #333; border-radius: 16px; padding: 16px; margin-top: 18px; line-height: 1.55; font-size: 14px; color: #ddd; }
   .info b { color: #c9a227; }
   .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px; background: #0d0d0dee; }
   .order { width: 100%; padding: 16px; border: none; border-radius: 14px; background: #c9a227; color: #000; font-size: 17px; font-weight: 700; }
@@ -36,12 +40,14 @@
 <body>
 <div class="eyebrow">BUDAPEST</div>
 <h1>Morpheus Shop</h1>
-<div class="lead" id="lead">Выбери товар и количество</div>
+<div class="lead" id="lead">Выберите товар и количество</div>
 <div class="langs">
   <button id="lang-ru" onclick="setLang('ru')">🇷🇺 RU</button>
   <button id="lang-en" onclick="setLang('en')">🇬🇧 EN</button>
   <button id="lang-hu" onclick="setLang('hu')">🇭🇺 HU</button>
 </div>
+<div class="district-title" id="districtTitle">Выберите район Будапешта.</div>
+<div class="districts" id="districts"></div>
 <div id="products"></div>
 
 <label id="contactLabel">Контакт</label>
@@ -61,7 +67,7 @@
 
 <div class="info" id="info"></div>
 
-<div class="bar"><button class="order" id="orderBtn" disabled>Выбери товар</button></div>
+<div class="bar"><button class="order" id="orderBtn" disabled>Выберите товар</button></div>
 
 <script>
 const PRODUCTS = [
@@ -89,10 +95,21 @@ const PRODUCTS = [
     } },
 ];
 
+// ===== РАЙОНЫ И НАЧАЛЬНОЕ НАЛИЧИЕ (упаковки) =====
+// Артём: районы и цифры здесь должны совпадать со стартовыми
+// цифрами DISTRICTS в bot.py. Дальше наличие в боте правится
+// командами /setstock, а витрина показывает стартовые цифры;
+// бот при заказе всё равно перепроверяет реальное наличие.
+const DISTRICTS = {
+  "V": { "shu-puer": 5, "da-hong-pao": 3 },
+  "XIII": { "shu-puer": 2, "da-hong-pao": 0 },
+};
+
 const I18N = {
   ru: {
-    lead: "Выбери товар и количество",
-    inStock: "В наличии",
+    lead: "Сначала выберите район, потом товар",
+    chooseDistrict: "Выберите район Будапешта.",
+    districtProducts: "Товары района",
     gram: "г",
     contact: "Контакт",
     contactPlaceholder: "@username или номер телефона",
@@ -100,14 +117,15 @@ const I18N = {
     delivery: "Способ доставки",
     payments: { revolut: "💳 Revolut", crypto: "₿ Крипта", cash: "💵 Наличные" },
     deliveries: { hand: "🤝 Hand to Hand", pickup: "📍 Забрать товар по адресу" },
-    info: "<b>Оплата</b><br>Revolut, крипта, наличные. Реквизиты пришлём в чат после подтверждения заказа.<br><br><b>Доставка</b><br>Hand to Hand 🤝 или забрать товар по адресу.",
-    chooseProduct: "Выбери товар",
+    info: "<b>Оплата</b><br>Revolut, крипта, наличные. Реквизиты мы пришлём Вам в чат после подтверждения заказа.<br><br><b>Доставка</b><br>Hand to Hand 🤝 или забрать товар по адресу.",
+    chooseProduct: "Выберите товар",
     order: "Оформить заказ",
-    contactAlert: "Напиши свой @username или номер телефона",
+    contactAlert: "Напишите, пожалуйста, Ваш @username или номер телефона",
   },
   en: {
-    lead: "Choose a product and quantity",
-    inStock: "In stock",
+    lead: "Please choose a district first, then a product",
+    chooseDistrict: "Please choose a district of Budapest.",
+    districtProducts: "Products in district",
     gram: "g",
     contact: "Contact",
     contactPlaceholder: "@username or phone number",
@@ -116,13 +134,14 @@ const I18N = {
     payments: { revolut: "💳 Revolut", crypto: "₿ Crypto", cash: "💵 Cash" },
     deliveries: { hand: "🤝 Hand to Hand", pickup: "📍 Pick up at the address" },
     info: "<b>Payment</b><br>Revolut, crypto, cash. We will send the payment details in chat after the order is confirmed.<br><br><b>Delivery</b><br>Hand to Hand 🤝 or pick up at the address.",
-    chooseProduct: "Choose a product",
+    chooseProduct: "Please choose a product",
     order: "Place the order",
-    contactAlert: "Write your @username or phone number",
+    contactAlert: "Please write your @username or phone number",
   },
   hu: {
-    lead: "Válassz terméket és mennyiséget",
-    inStock: "Készleten",
+    lead: "Kérjük, először válasszon kerületet, aztán terméket",
+    chooseDistrict: "Kérjük, válasszon kerületet Budapesten.",
+    districtProducts: "A kerület termékei",
     gram: "g",
     contact: "Elérhetőség",
     contactPlaceholder: "@felhasználónév vagy telefonszám",
@@ -130,14 +149,15 @@ const I18N = {
     delivery: "Átvételi mód",
     payments: { revolut: "💳 Revolut", crypto: "₿ Kripto", cash: "💵 Készpénz" },
     deliveries: { hand: "🤝 Hand to Hand", pickup: "📍 Átvétel a címen" },
-    info: "<b>Fizetés</b><br>Revolut, kripto, készpénz. A fizetési adatokat a rendelés visszaigazolása után chatben küldjük.<br><br><b>Átvétel</b><br>Hand to Hand 🤝 vagy átvétel a címen.",
-    chooseProduct: "Válassz terméket",
+    info: "<b>Fizetés</b><br>Revolut, kripto, készpénz. A fizetési adatokat a rendelés visszaigazolása után chatben küldjük Önnek.<br><br><b>Átvétel</b><br>Hand to Hand 🤝 vagy átvétel a címen.",
+    chooseProduct: "Kérjük, válasszon terméket",
     order: "Rendelés leadása",
-    contactAlert: "Írd meg a @felhasználónevedet vagy a telefonszámodat",
+    contactAlert: "Kérjük, írja meg a @felhasználónevét vagy a telefonszámát",
   },
 };
 
 let lang = "ru";
+let district = null;
 const qty = {};
 PRODUCTS.forEach(p => { qty[p.id] = 0; });
 
@@ -145,14 +165,39 @@ function total() {
   return PRODUCTS.reduce((sum, p) => sum + p.price * qty[p.id], 0);
 }
 
+function renderDistricts() {
+  const box = document.getElementById("districts");
+  box.innerHTML = "";
+  Object.keys(DISTRICTS).forEach(code => {
+    const btn = document.createElement("button");
+    btn.textContent = "📍 " + code;
+    btn.className = code === district ? "active" : "";
+    btn.onclick = () => setDistrict(code);
+    box.appendChild(btn);
+  });
+  document.getElementById("districtTitle").textContent =
+    district ? `${I18N[lang].districtProducts} ${district}` : I18N[lang].chooseDistrict;
+}
+
+function setDistrict(code) {
+  district = code;
+  PRODUCTS.forEach(p => { qty[p.id] = 0; });
+  renderDistricts();
+  renderProducts();
+  renderOrderButton();
+}
+
 function renderProducts() {
   const box = document.getElementById("products");
   box.innerHTML = "";
+  if (!district) return;
   PRODUCTS.forEach(p => {
+    const stock = (DISTRICTS[district] || {})[p.id] || 0;
+    if (stock <= 0) return;
     const div = document.createElement("div");
     div.className = "card";
     div.innerHTML = `
-      <div class="badge">${I18N[lang].inStock}</div>
+      
       <div class="name">${p.name} · ${p.weight_g} ${I18N[lang].gram}</div>
       <div class="desc">${p.desc[lang]}</div>
       <div class="brew">${p.brew[lang]}</div>
@@ -176,7 +221,8 @@ function renderOrderButton() {
 }
 
 function change(id, delta) {
-  qty[id] = Math.max(0, Math.min(20, qty[id] + delta));
+  const stock = district ? ((DISTRICTS[district] || {})[id] || 0) : 0;
+  qty[id] = Math.max(0, Math.min(stock, qty[id] + delta));
   document.getElementById("q-" + id).textContent = qty[id];
   renderOrderButton();
 }
@@ -209,6 +255,7 @@ function setLang(newLang) {
     deliverySelect.querySelector(`option[value="${value}"]`).textContent = label;
   });
   document.getElementById("info").innerHTML = I18N[lang].info;
+  renderDistricts();
   renderProducts();
   renderOrderButton();
   syncDelivery();
@@ -220,7 +267,7 @@ document.getElementById("orderBtn").onclick = () => {
   const delivery = deliverySelect.value;
   if (contact.length < 5) { alert(I18N[lang].contactAlert); return; }
   const items = PRODUCTS.filter(p => qty[p.id] > 0).map(p => ({ id: p.id, quantity: qty[p.id] }));
-  Telegram.WebApp.sendData(JSON.stringify({ type: "mini_app_order", lang, contact, payment, delivery, items }));
+  Telegram.WebApp.sendData(JSON.stringify({ type: "mini_app_order", lang, district, contact, payment, delivery, items }));
 };
 
 // Стартовый язык — из языка Telegram покупателя, если он ru/en/hu.
